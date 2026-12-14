@@ -245,9 +245,26 @@ pub fn git_commit_async(site: Site, message: String, push: bool) -> Receiver<Pro
             t1.join().ok();
             child.wait().map(|s| s.code().unwrap_or(-1)).unwrap_or(-1)
         };
+        // git needs an identity to commit; fall back to a local one when the user has none configured
+        let identity: Vec<String> = {
+            let (code, email) = run_capture("git", &["config", "user.email"], &root);
+            if code == 0 && !email.trim().is_empty() {
+                Vec::new()
+            } else {
+                vec![
+                    "-c".to_string(),
+                    "user.email=hugodesk@localhost".to_string(),
+                    "-c".to_string(),
+                    "user.name=HugoDesk".to_string(),
+                ]
+            }
+        };
+        let mut commit_args: Vec<String> = identity.clone();
+        commit_args.extend(["commit".to_string(), "-m".to_string(), message.clone()]);
+        let commit_refs: Vec<&str> = commit_args.iter().map(|s| s.as_str()).collect();
         let mut code = step(&["add", "-A"], &tx);
         if code == 0 {
-            code = step(&["commit", "-m", &message], &tx);
+            code = step(&commit_refs, &tx);
         }
         if code == 0 && push {
             code = step(&["push", "--progress"], &tx);
