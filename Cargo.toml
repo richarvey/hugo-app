@@ -1,0 +1,23 @@
+[package]
+name = "hugodesk"
+version = "0.1.0"
+edition = "2021"
+description = "HugoDesk RS: a standalone, cross-platform local CMS for Hugo sites (desktop, iPad, Android)"
+license = "MIT"
+
+[dependencies]
+eframe = { version = "0.33", default-features = false, features = ["default_fonts", "wgpu", "persistence", "x11"] }
+egui = "0.33"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+toml = "0.9"
+toml_edit = "0.25"
+pulldown-cmark = { version = "0.13", default-features = false }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+dirs = "6"
+unicode-normalization = "0.1"
+
+[profile.release]
+opt-level = 2
+lto = "thin"
